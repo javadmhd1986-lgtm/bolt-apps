@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Handover dates | Local transform replay</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f0;color:#142d34;font:18px/1.4 'Segoe UI',Arial,sans-serif}
+main{max-width:1200px;margin:auto;padding:26px 38px 0}
+header,footer,.tools,.split,.index,.run{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,.index,.code,footer,.num{font:600 14px/1.45 Consolas,monospace;letter-spacing:.04em}
+header{border-bottom:1px solid #91a29e;padding-bottom:17px}header span:first-child{display:flex;align-items:center;gap:11px}
+.icon{display:inline-grid;place-items:center;color:#ffce93;background:#152f34;border-radius:8px;width:32px;height:32px;font:700 17px/1 Consolas,monospace}
+h1{font:normal 47px/1.13 Georgia,serif;letter-spacing:-1.5px;margin:23px 0 5px}h1 em{color:#a64217}
+h2,p{margin:0}.intro{font-size:18px;color:#496164;margin-bottom:20px}
+.index{color:#566c6c;margin-bottom:11px}.code{padding:3px 10px;background:#e2f0ec;color:#114d47;border-radius:5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.panel{background:#fffefa;border:1px solid #c3cfc9;border-radius:13px;padding:18px 21px;min-width:0}
+h2{font-size:21px;line-height:1.2;font-weight:620}
+textarea,input{display:block;font:18px/1.49 'Segoe UI',Arial,sans-serif;color:#122c32;background:white;border:1px solid #aebbbb;border-radius:6px}
+textarea{margin:12px 0;height:155px;width:100%;resize:none;padding:8px 13px;unicode-bidi:plaintext;overflow:auto}
+input{padding:8px 12px;width:165px;margin:0 10px 0 0}
+button{cursor:pointer;background:#155952;color:white;border:1px solid #155952;border-radius:6px;padding:9px 13px;font:600 16px/1.36 'Segoe UI',Arial,sans-serif}
+button.aux{background:transparent;color:#155952;border-color:#a1b6ae}
+button:hover{background:#0d3e3c;color:white}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #b84b21;outline-offset:1px}
+button:disabled{opacity:.5;cursor:default}.warn{background:#feedd8;color:#8e360e;padding:2px 9px;border-radius:6px}
+.preview{margin:16px 0 0}.preview>div{border-left:3px solid #c75927;padding:5px 13px;margin:9px 0;background:#fff5e6;font-size:20px;overflow-wrap:anywhere}
+.note{font-size:16px;line-height:1.37;color:#52686c;margin-top:12px}
+.empty{padding-top:18px;color:#52686c}.result{font-weight:600;color:#17554b;background:#dff0e9;padding:8px 12px;border-radius:6px;margin-top:18px}
+.request{display:grid;grid-template-columns:345px 1fr;gap:20px;align-items:center;background:#152f34;color:#fffef8;margin-top:16px;padding:18px 22px;border-radius:12px;min-height:129px}
+.request .index{color:#c3d1cd;margin-bottom:13px}
+.request .code{background:#2b494b;color:white}.request .run{gap:0}
+.request button{background:#ffc78c;border-color:#ffc78c;color:#2d2a22;flex:1;white-space:nowrap}
+.request button:hover{background:#f9ab60}.reply{border-left:1px solid #627d7e;padding-left:24px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:18px;line-height:1.35;unicode-bidi:plaintext}
+.reply p[lang=ar]{font-size:18px;color:#ffdbb0;margin-top:8px;word-break:keep-all}.reply span{color:#c3d1cd;font-size:17px}
+footer{margin-top:16px;font-size:13px;color:#315550;letter-spacing:0}.data{color:#a64217}
+@media(max-width:880px){main{padding:17px}.grid,.request{grid-template-columns:1fr}.request .reply{border-left:none;border-top:1px solid #627d7e;padding:10px 0}.tools,.request .run,footer{flex-wrap:wrap}h1{font-size:35px}header{font-size:12px}}
+</style>
+<main>
+<header><span><b class="icon">D?</b> HANDOVER DATES &nbsp;/&nbsp; LOCAL YAML REPLAY</span><span>INDEPENDENT TEST BENCH &nbsp;·&nbsp; SAMPLE / JAWAD</span></header>
+<h1>Is it <em>3 April</em> or <em>March 4</em>?</h1>
+<p class="intro">Check a shift handover for dates that read two ways. Ask the sender before booking the wrong day.</p>
+<div class="grid">
+<section class="panel">
+<div class="index"><span>01 &nbsp; PASTE A HANDOVER</span><span class="code">=dates</span></div>
+<h2><label for="text">Dispatch notes</label></h2>
+<textarea id="text" spellcheck="false" dir="auto">ACME-123   Unload 03/04/2027
+ACME-124   Ship 17/04/2027
+مراجعة ٠٥/٠٦/٢٠٢٧
+ACME-125   Confirmed 2027-03-04
+ACME-126   Pack 11/11/2027</textarea>
+<div class="tools"><button id="check">Check dates</button><button class="aux" id="resolved">Load clarified sample</button><button class="aux" id="reset">Reset</button></div>
+</section>
+<section class="panel">
+<div class="index"><span>02 &nbsp; REVIEW THE RESULT</span><span id="count"></span></div>
+<h2>Lines to clarify</h2>
+<div id="result" aria-live="polite"></div>
+</section>
+</div>
+<section class="request">
+<div>
+<div class="index"><label for="ref">03 &nbsp; TASK REFERENCE</label><span class="code">=dateask</span></div>
+<div class="run"><input id="ref" value="ACME-123" spellcheck="false"><button id="ask">Draft question</button></div>
+</div>
+<div class="reply" aria-live="polite" id="reply"></div>
+</section>
+<footer><span id="qa"></span><span id="hash"></span></footer>
+</main>
+<script>
+/* REPLAY */
+const el = id => document.getElementById(id);
+const field = el('text'), ref = el('ref');
+function block(parent, tag, text, cls, dir) {
+  const item = document.createElement(tag);
+  item.textContent = text;
+  if (cls) item.className = cls;
+  if (dir) item.dir = dir;
+  parent.append(item);
+  return item;
+}
+el('resolved').onclick = () => {
+  field.value = field.defaultValue.replace('03/04/2027','2027-04-03').replace('٠٥/٠٦/٢٠٢٧','٢٠٢٧-٠٦-٠٥');
+  clearResult();
+  clearReply();
+};
+function clearResult() {
+  el('count').textContent = '';
+  el('count').className = '';
+  el('result').replaceChildren();
+  block(el('result'),'p','Try English and Arabic-Indic digits. Each matching line appears once.','empty');
+  block(el('result'),'p','The filter looks for DD/MM/YYYY or MM/DD/YYYY where both numbers are 01–12 and differ. Years run from 1900 to 2099.','note');
+}
+function clearReply() {
+  el('reply').replaceChildren();
+  block(el('reply'),'span','Enter a task reference to draft a bilingual request for a year-month-day date. Nothing is sent.');
+  el('ask').disabled = !ref.value.trim();
+}
+field.addEventListener('input', () => { clearResult(); clearReply(); });
+ref.addEventListener('input', clearReply);
+el('reset').onclick = () => {
+  field.value = field.defaultValue;
+  ref.value = ref.defaultValue;
+  clearResult();
+  clearReply();
+};
+el('check').onclick = () => {
+  const output = run(info.pipes.dates, field.value);
+  const lines = output ? output.split('\n') : [];
+  el('result').replaceChildren();
+  el('count').textContent = String(lines.length) + (lines.length === 1 ? ' LINE' : ' LINES');
+  el('count').className = lines.length ? 'warn' : 'code';
+  if (lines.length) {
+    const div = block(el('result'),'div','','preview');
+    for (const line of lines) block(div,'div',line,'','auto');
+    block(el('result'),'p','The output converts Arabic-Indic digits to 0–9. It keeps both readings open.','note');
+  } else {
+    block(el('result'),'p','No matching slash dates.','result');
+    block(el('result'),'p','Dates in other formats still need a human check. The filter never chooses a date.','note');
+  }
+};
+el('ask').onclick = () => {
+  const response = run(info.pipes.dateask,ref.value);
+  el('reply').replaceChildren();
+  const divider = response.indexOf('  |  يرجى');
+  if(divider < 0) block(el('reply'),'p',response);
+  else {
+    block(el('reply'),'p',response.slice(0,divider));
+    block(el('reply'),'p',response.slice(divider+5),'','rtl').lang='ar';
+  }
+};
+el('qa').textContent='Verified pack   /   '+ info.examples +' examples   /   '+info.total.toLocaleString('en-US')+' date checks   /   '+info.mutations+' omissions caught';
+el('hash').textContent='SHA-256   '+info.digest.slice(0,12)+'…';
+clearResult();
+clearReply();
+</script>
+</html>
